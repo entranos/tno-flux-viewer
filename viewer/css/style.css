@@ -1,0 +1,1763 @@
+body {
+  /* background-color: #E2D2C6; */
+  /* background-color: #E8F0F4; */
+  background-color: #ccc;
+
+  margin: 0;
+  margin-top: 40px;
+  /* margin-top: 50px; */
+  display: flex;
+  justify-content: center;
+  /* Center the container horizontally */
+  align-items: start;
+  /* Align the container at the top of the viewport */
+  min-height: 100vh;
+  margin-bottom: 50px;
+  /* Creates a tiny dot (radius ~1px) that transitions to transparent */
+  /* background-image: radial-gradient(#aaa 0.5px, transparent 0.5px); */
+
+  /* Repeat this tiny gradient across the container */
+  /* background-repeat: repeat; */
+
+  /* Controls the spacing between dots */
+  /* background-size: 8px 8px; */
+}
+
+#main-container {
+  width: 1300px;
+  min-height: 100vh;
+  background-color: #f5f3ef;
+  padding: 0;
+  box-sizing: border-box;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  position: relative;
+  border-radius: 12px;
+  /* Clips the sections to the rounded corners; unlike overflow: hidden it
+     keeps the sticky menu bars working */
+  overflow: clip;
+}
+
+/* Add growing sidebars */
+#main-container::before,
+#main-container::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: calc((100% - 1300px) / 2);
+  background-color: #ccc;
+  z-index: -1;
+}
+
+#main-container::before {
+  left: 0;
+}
+
+#main-container::after {
+  right: 0;
+}
+
+.fixed-width-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.full-width-container {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.container {
+  margin: 0;
+  padding: 0px;
+  width: 100%;
+}
+
+.content-fullwidth {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+  /* background-color: E8F0F4; */
+}
+
+.content-constrained {
+  width: 1300px;
+  margin: 0 auto;
+  padding: 50px;
+  box-sizing: border-box;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: #f5f3ef;
+  padding: 8px 0;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Menu bars that scroll with the page (STICKY_MENU = false in index.html) */
+.menu-static .sticky {
+  position: static;
+}
+
+.flexcontainer {
+  display: flex;
+  width: 100%;
+}
+
+.flexbox {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+}
+
+#SVGContainer_energyflows {
+  width: 100%;
+  background-color: #f5f3ef;
+  background-repeat: repeat;
+  background-size: 8px 8px;
+  pointer-events: all;
+}
+
+.menuContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 40px;
+  transition: all 0.3s ease-in-out;
+  overflow: hidden;
+}
+
+.menuContainer.hidden-buttons {
+  padding: 5px 40px;
+  gap: 0;
+}
+
+.menuContainer-part {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  padding-left: 100px;
+  transition: all 0.3s ease-in-out;
+  opacity: 1;
+  transform: translateY(0);
+  height: auto;
+}
+
+.menuContainer-part[id$="Buttons"],
+.menuContainer-part[id="sankeyEnergiestromenSelectieMenu"],
+.menuContainer-part[id="mainSectorButtons"],
+.menuContainer-part[id="subSectorButtons"] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 2px;
+  align-items: center;
+}
+
+.menuContainer-part[id="yearButtons"] {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.menuContainer-part[id="yearButtons"] button {
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* Rows of diagram buttons (see diagramRows in viewer-config.json): a row that
+   is too long for the screen wraps instead of cutting off the button titles. */
+.menuContainer-part.diagram-row {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.menuContainer-part.hidden {
+  opacity: 0;
+  transform: translateY(-20px);
+  pointer-events: none;
+  height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin: 0;
+}
+
+.menu-label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+  width: 100px;
+  text-align: left;
+  position: absolute;
+  left: 0;
+}
+
+.highlighted {
+  background-color: #555 !important;
+  /* Blue background for highlight */
+  color: white !important;
+  /* White text for better contrast */
+  border-color: none;
+}
+
+/* A full-width "rectangle" that acts as a toggle */
+.collapse-toggle {
+  width: 100%;
+  cursor: pointer;
+  /* background-color: #FFF; */
+  /* Default background color */
+  padding: 1rem;
+  display: flex;
+  justify-content: flex-start;
+  /* Align items to the left */
+  align-items: center;
+  /* border: 1px solid #ccc; */
+  border-radius: 4px;
+  user-select: none;
+  height: 60px;
+  transition: background-color 0.2s ease;
+  gap: 10px;
+  /* Adds spacing between the icon and text */
+}
+
+/* Hover effect: subtle "light up" */
+.collapse-toggle:hover {
+  /* border: 2px solid #ccc; */
+  font-weight: 400;
+}
+
+/* The circle icon on the left */
+/* The circle icon on the left */
+.toggle-icon {
+  margin-left: -48px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background-color: #333;
+  color: #fff;
+  font-size: 24px;
+  transition:
+    transform 0.3s ease,
+    background-color 0.2s ease;
+}
+
+/* Grow the icon slightly when hovered */
+.toggle-icon:hover {
+  transform: scale(1.2);
+  /* Slightly enlarge the icon */
+}
+
+/* Change background and text when expanded */
+/* [data-bs-toggle="collapse"][aria-expanded="true"] .toggle-icon {
+  background-color: #007bff;
+  color: #fff;
+} */
+
+/* 
+      A simple keyframe animation that slides the label down from above the viewport.
+      Feel free to adjust the duration (0.5s), easing, etc.
+    */
+@keyframes slideDown {
+  0% {
+    transform: translateY(-200%);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* 
+      The label itself:
+      - fixed at the top center
+      - bottom-left and bottom-right corners rounded
+      - bright background and white text
+      - some padding and shadow
+      - the slideDown animation is triggered once
+    */
+.concept-label {
+  top: 0;
+  margin-right: 50px;
+  right: 20px;
+  width: auto;
+  height: auto;
+
+  background-color: #999;
+  color: #fff;
+  font-family: sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+
+  z-index: 9999;
+  animation: slideDown 1s ease-out forwards;
+
+  /* Flex container to position text at bottom with equal padding */
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  /* Top padding for height, equal left/right/bottom padding around text */
+  padding: 2.5rem 1rem 1rem 1rem;
+}
+
+.version-label {
+  top: 0;
+  margin-left: 50px;
+
+  background-color: #999;
+  color: #fff;
+  font-family: sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+
+  z-index: 9999;
+  animation: slideDown 1s ease-out forwards;
+
+  /* Make label only as wide as content */
+  display: inline-block;
+  width: fit-content;
+
+  /* Equal padding on all sides */
+  padding: 0.5rem 1rem;
+
+  /* Rounded bottom corners; the top meets the grey bar */
+  border-radius: 0 0 8px 8px;
+}
+
+/* With viewer.hasChangeLog, the version label opens the changelog popup */
+.version-label.has-changelog {
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.version-label.has-changelog:hover {
+  background-color: #777;
+}
+
+/* Changelog popup */
+#changelog-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 10000;
+  align-items: center;
+  justify-content: center;
+}
+#changelog-backdrop.open {
+  display: flex;
+}
+#changelog-popup {
+  background: #fff;
+  width: 480px;
+  max-height: 70vh;
+  border-radius: 2px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+#changelog-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid #e8e8e8;
+}
+#changelog-popup-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #111;
+}
+#changelog-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #888;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 2px;
+  transition: color 0.15s, background 0.15s;
+}
+#changelog-close:hover {
+  color: #111;
+  background: #f0f0f0;
+}
+#changelog-body {
+  overflow-y: auto;
+  padding: 8px 0;
+}
+.changelog-entry {
+  padding: 14px 24px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.changelog-entry:last-child {
+  border-bottom: none;
+}
+.changelog-entry-date {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #999;
+  margin-bottom: 4px;
+}
+.changelog-entry-note {
+  font-size: 13px;
+  color: #222;
+  line-height: 1.5;
+}
+
+/* Sections are spaced by their bottom margin; the last visible one needs none,
+   or the margin shows as a light strip at the bottom of the page. Sections are
+   hidden with an inline display: none (settings, viewer-config flags). */
+#viewerContent > [id^="section-"]:not(:has(~ [id^="section-"]:not([style*="display: none"]):not([style*="display:none"]))) {
+  margin-bottom: 0 !important;
+}
+
+/* Section introductions: what a section shows, and how its controls work.
+   Foldable (<details>), folded by default. */
+.section-intro {
+  margin: 14px 0 22px;
+  color: #555;
+}
+
+.section-intro > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 0;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: #777;
+  transition: color 0.15s ease;
+}
+
+.section-intro > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron: points right when folded, down when open */
+.section-intro > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 1px 0 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+}
+
+.section-intro[open] > summary::before {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.section-intro > summary:hover {
+  color: #2b2b2b;
+}
+
+.section-intro > summary:focus-visible {
+  outline: 2px solid #999;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.section-intro-body {
+  padding-top: 12px;
+}
+
+/* Smooth unfolding where supported; elsewhere it opens instantly */
+@supports (interpolate-size: allow-keywords) {
+  .section-intro {
+    interpolate-size: allow-keywords;
+  }
+
+  .section-intro::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.3s ease, content-visibility 0.3s allow-discrete;
+  }
+
+  .section-intro[open]::details-content {
+    height: auto;
+  }
+}
+
+.section-intro p {
+  max-width: 780px;
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.section-controls-label {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #999;
+}
+
+.section-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px 36px;
+  max-width: 1100px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.section-controls > div {
+  margin: 0;
+}
+
+.section-controls dt {
+  margin: 0;
+  font-weight: 500;
+  color: #2b2b2b;
+}
+
+.section-controls dd {
+  margin: 0;
+  color: #777;
+}
+
+.section-intro-page {
+  margin: 26px 0 10px;
+}
+
+/* Source credit at the foot of a section */
+.section-source {
+  margin: 20px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #999;
+}
+
+.section-source a {
+  color: #777;
+  text-decoration: underline;
+  text-decoration-color: #ccc;
+  text-underline-offset: 2px;
+}
+
+.section-source a:hover {
+  color: #2b2b2b;
+  text-decoration-color: currentColor;
+}
+
+/* Aligned with the Sankey title; its text starts below the export buttons
+   and unit toggle at the top right */
+.section-intro-sankey {
+  margin: 14px 0 0 15px;
+}
+
+#liner {
+  position: absolute;
+  top: 0px;
+  width: 100%;
+  height: 40px;
+  background-color: #ccc;
+  z-index: 1000;
+}
+
+#popupContainer {
+  position: fixed;
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+  background-color: rgba(0, 0, 0, 0f);
+  pointer-events: none;
+  /* Keeps background dim when the popup is open */
+}
+
+#popup {
+  position: relative;
+  /* Ensures child elements are positioned relative to this div */
+  width: 60%;
+  /* Adjusted width for better responsiveness */
+  max-height: 90vh;
+  /* Ensures the popup's height does not exceed 90% of the viewport height */
+  background-color: rgba(255, 255, 255, 0.95);
+  color: black;
+  padding: 30px;
+  border-radius: 10px;
+  text-align: left;
+  /* Aligns text to the left for a better list display */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  padding-right: 120px;
+  gap: 20px;
+  font-size: 14px;
+  overflow-y: auto;
+  /* Adds vertical scrolling if the content exceeds the height */
+  overflow-x: hidden;
+  pointer-events: all;
+}
+
+#loadFileDialog {
+  pointer-events: none;
+  visibility: visible;
+  width: 100%;
+  height: 100%;
+  background-color: #e8f0f4;
+  z-index: 10000;
+  position: fixed;
+  top: 0;
+  left: 0;
+  font-size: 14px;
+  line-height: 25px;
+
+  padding-left: 100px;
+  padding-top: 100px;
+}
+
+#showValueOnHover {
+  opacity: 0;
+  position: fixed;
+  bottom: 0;
+  left: 50px;
+  margin: 50px;
+  padding: 12px 16px;
+  background-color: white;
+  color: #333;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  z-index: 30000;
+  max-width: 350px;
+  word-wrap: break-word;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e0e0e0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+#showValueOnHover .tooltip-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+#showValueOnHover .carrier-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+#showValueOnHover .tooltip-annotation {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.4;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e0e0e0;
+}
+
+#cursorFlowTooltip {
+  position: fixed;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 30001;
+  padding: 4px 8px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  border-radius: 4px;
+  font-size: 12px;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  white-space: nowrap;
+}
+
+#unitSelector {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  /* right: 50px; */
+  top: 80px;
+  float: right;
+}
+
+.scaled-wrapper-waterfall {
+  width: 100%;
+  height: 600px;
+  overflow: hidden; /* Prevent content overflow */
+  background-color: #f5f3ef;
+}
+
+#mainContainerBackdrop {
+  margin-left: 50px;
+  width: 100%;
+  height: 100%;
+  top: -240px;
+  position: relative;
+  /* z-index: 1; */
+
+  position: absolute;
+}
+
+#SVGContainer_waterfalldiagram {
+  /* width: 100%; */
+  padding-top: 122px; /* TODO: change dimensions and positions, remove scaling*/
+  /* background-color: #F5F3EF; */
+  background-repeat: repeat;
+  background-size: 8px 8px;
+  pointer-events: all;
+  overflow: visible; /* TODO: change dimensions, remove scaling*/
+
+  /* Scaling */
+  transform: scale(0.8); /* TODO: change dimensions, remove scaling*/
+  transform-origin: top left;
+
+  /* Prevent layout collapse due to transform */
+  /* overflow: hidden; */
+}
+
+#chartArea {
+  margin-left: 50px;
+  width: 100%;
+  height: 675px;
+  top: 360px;
+  /* position: absolute; */
+  /* visibility: hidden; */
+}
+
+#opbouw {
+  width: 50%;
+  height: 312px;
+  z-index: 2000;
+  position: relative;
+}
+
+#ccs {
+  width: 50%;
+  height: 0px;
+  top: 0px;
+  z-index: 2000;
+  position: relative;
+}
+
+#afbouw {
+  width: 50%;
+  height: 312px;
+  top: 0px;
+  z-index: 2000;
+  position: relative;
+}
+
+/* Remove the old sector button styles */
+.sector-buttons-container {
+  display: none;
+}
+
+.main-sectors,
+.subsectors {
+  display: none;
+}
+
+.sector-label {
+  display: none;
+}
+
+.sector-buttons {
+  display: none;
+}
+
+#mainSectorButtons,
+#subSectorButtons {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 2px;
+  align-items: center;
+}
+
+.note-box {
+  font-size: 14px;
+  background-color: #fdefce;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  margin: 20px 50px; /* Add some margin to position it nicely */
+}
+
+/* Cijferbasis table styling */
+#cijferbasis_container {
+  padding: 20px 50px;
+}
+
+/* Keten sections now use collapsible structure - old styles removed */
+
+.table-section {
+  margin-bottom: 30px;
+}
+
+.table-title {
+  color: #555;
+  font-weight: 500;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.cijferbasis-table {
+  width: 100%;
+  min-width: 800px;
+  border-collapse: collapse;
+  background-color: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  table-layout: fixed;
+}
+
+.cijferbasis-table thead tr {
+  background-color: #f8f9fa;
+  height: 90px;
+  min-height: 90px;
+  max-height: 90px;
+}
+
+.cijferbasis-table th {
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: 12px;
+  color: #666;
+  border-bottom: 2px solid #e9ecef;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  height: 90px;
+  min-height: 90px;
+  max-height: 90px;
+  vertical-align: middle;
+  line-height: 1.2;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.cijferbasis-table th:first-child {
+  text-align: left;
+  width: 220px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #333;
+  text-transform: none;
+  letter-spacing: 0;
+  height: 90px;
+  min-height: 90px;
+  max-height: 90px;
+  vertical-align: middle;
+  line-height: 1.2;
+  box-sizing: border-box;
+  overflow: hidden;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.cijferbasis-table th:nth-child(2) {
+  width: 120px;
+  text-align: left;
+  font-size: 10px;
+}
+
+.cijferbasis-table th:nth-child(3) {
+  width: 120px;
+  text-align: right;
+}
+
+.cijferbasis-table th:nth-child(4) {
+  width: 120px;
+  text-align: right;
+}
+
+.cijferbasis-table th:nth-child(5) {
+  width: 120px;
+  text-align: right;
+}
+
+.cijferbasis-table th:nth-child(6) {
+  width: auto;
+  text-align: left;
+  font-size: 10px;
+  min-width: 190px;
+}
+
+.cijferbasis-table th:not(:first-child) {
+  text-align: right;
+  height: 90px;
+  min-height: 90px;
+  max-height: 90px;
+  vertical-align: middle;
+  line-height: 1.2;
+  box-sizing: border-box;
+  overflow: hidden;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.cijferbasis-table tbody tr {
+  border-bottom: 1px solid #f1f3f4;
+  transition: background-color 0.2s ease;
+}
+
+.cijferbasis-table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.cijferbasis-table tbody tr:nth-child(even) {
+  background-color: #fdfdfd;
+}
+
+.cijferbasis-table td {
+  padding: 8px 16px;
+  font-size: 12px;
+  color: #495057;
+  vertical-align: middle;
+}
+
+.cijferbasis-table td:first-child {
+  width: 220px;
+  text-align: left;
+}
+
+.cijferbasis-table td:nth-child(2) {
+  width: 120px;
+  text-align: left;
+  font-size: 10px;
+  color: #666;
+}
+
+.cijferbasis-table td:nth-child(3) {
+  width: 120px;
+  text-align: right;
+}
+
+.cijferbasis-table td:nth-child(4) {
+  width: 120px;
+  text-align: right;
+}
+
+.cijferbasis-table td:nth-child(5) {
+  width: 120px;
+  text-align: right;
+}
+
+.cijferbasis-table td:nth-child(6) {
+  width: auto;
+  text-align: left;
+  font-size: 10px;
+  color: #666;
+  min-width: 250px;
+  padding-right: 24px;
+}
+
+.cijferbasis-table .topcat-row {
+  background-color: #e9ecef !important;
+  font-weight: 600;
+  color: #495057;
+  border-top: 2px solid #adb5bd;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.cijferbasis-table .topcat-row:hover {
+  background-color: #dee2e6 !important;
+}
+
+.cijferbasis-table .topcat-row td {
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+.cijferbasis-table .topcat-row td:first-child {
+  font-weight: 700;
+  color: #333;
+}
+
+.cijferbasis-table .topcat-row td:not(:first-child) {
+  text-align: right;
+  font-weight: 600;
+}
+
+.cijferbasis-table .subcat-row td:first-child {
+  padding-left: 32px;
+  color: #6c757d;
+}
+
+.cijferbasis-table .positive-value {
+  color: #28a745;
+}
+
+.cijferbasis-table .negative-value {
+  color: #dc3545;
+}
+
+.cijferbasis-table .neutral-value {
+  color: #495057;
+}
+
+/* Collapsible table styling */
+.collapsible-header {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.collapsible-header:hover {
+  background-color: #e2e6ea !important;
+}
+
+.collapse-indicator {
+  margin-right: 8px;
+  font-weight: bold;
+  color: #666;
+  font-family: monospace;
+  font-size: 16px;
+  user-select: none;
+}
+
+.table-body {
+  transition: all 0.3s ease;
+}
+
+/* When collapsed, title cell spans full width */
+.table-title-header[colspan="6"] {
+  text-align: left;
+  width: 100%;
+}
+
+/* Column headers for expanded state */
+.column-header {
+  text-align: right;
+}
+
+/* Unit column header styling */
+.unit-header {
+  text-align: left !important;
+  font-size: 12px !important;
+  width: 120px !important;
+}
+
+/* Notes column specific styling */
+.notes-header {
+  text-align: left !important;
+  font-size: 12px !important;
+}
+
+/* Unit column specific styling */
+.unit-cell {
+  /* font-size: 10px !important; */
+  color: #666 !important;
+  text-align: left !important;
+  width: 120px !important;
+  vertical-align: middle;
+}
+
+/* Unit label styling */
+.unit-label {
+  display: inline-block;
+  background-color: #666;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 9px;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.2;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  max-width: 100%;
+}
+
+.unit-label:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Diagonal stripes styling for unit labels */
+.unit-label.diagonal-stripes {
+  position: relative;
+  overflow: hidden;
+}
+
+.unit-label.diagonal-stripes:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transform: translateY(-1px);
+}
+
+.notes-cell {
+  font-size: 10px !important;
+  color: #666 !important;
+  text-align: left !important;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  line-height: 1.4;
+  max-width: none;
+}
+
+.notes-cell.with-button {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.stacked-bar-btn {
+  background: none !important;
+  color: #333 !important;
+  border: 1px solid #333 !important;
+  border-radius: 4px !important;
+  padding: 0px 8px !important;
+  font-size: 10px !important;
+  cursor: pointer !important;
+  white-space: nowrap;
+  margin-left: auto;
+  transition: all 0.2s ease;
+}
+
+.stacked-bar-btn:hover {
+  background: #333 !important;
+  color: white !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.column-header:first-of-type {
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  #cijferbasis_container {
+    padding: 10px 20px;
+  }
+
+  .cijferbasis-table {
+    font-size: 11px;
+    min-width: 600px;
+    width: 100%;
+  }
+
+  .cijferbasis-table th,
+  .cijferbasis-table td {
+    padding: 6px 8px;
+  }
+
+  .cijferbasis-table thead tr {
+    height: 80px;
+    min-height: 80px;
+    max-height: 80px;
+  }
+
+  .cijferbasis-table th {
+    height: 80px;
+    min-height: 80px;
+    max-height: 80px;
+    font-size: 10px;
+    padding: 6px 8px;
+    line-height: 1.1;
+  }
+
+  .cijferbasis-table th:first-child {
+    font-size: 11px;
+    height: 80px;
+    min-height: 80px;
+    max-height: 80px;
+  }
+
+  /* Keten titles now use collapsible structure */
+}
+
+/* Modern Welcome Screen Styles */
+.welcome-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #aaa 0%, #fff 30%);
+  background-size: 400% 400%;
+  /* animation: gradientShift 15s ease infinite; */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  font-family:
+    "Roboto",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  overflow: hidden;
+}
+
+.welcome-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
+    repeat;
+  pointer-events: none;
+}
+
+@keyframes gradientShift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.welcome-card {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(20px);
+  border-radius: 28px;
+  box-shadow:
+    0 32px 64px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  padding: 56px 48px;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  animation: welcomeSlideUp 1s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  animation: cardShimmer 3s ease-in-out infinite;
+}
+
+@keyframes cardShimmer {
+  0%,
+  100% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes welcomeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.welcome-header {
+  margin-bottom: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+.lock-icon {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, #000, #333);
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 28px;
+  color: white;
+  box-shadow:
+    0 12px 24px rgba(99, 102, 241, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  animation: iconFloat 6s ease-in-out infinite;
+}
+
+.lock-icon::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+  border-radius: 26px;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.lock-icon:hover::before {
+  opacity: 1;
+}
+
+@keyframes iconFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1deg);
+  }
+}
+
+.welcome-title {
+  font-size: 36px;
+  font-weight: 300;
+  color: #1a202c;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.welcome-subtitle {
+  font-size: 17px;
+  color: #64748b;
+  margin: 0 0 20px 0;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.version-badge {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #64748b;
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  border: 1px solid #e2e8f0;
+}
+
+.welcome-content {
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 1;
+}
+
+.input-group {
+  margin-bottom: 28px;
+  text-align: left;
+  width: 100%;
+}
+
+.input-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 12px;
+  letter-spacing: 0.2px;
+}
+
+.input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.input-wrapper::before {
+  display: none;
+}
+
+.modern-passphrase-input {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  color: #1f2937;
+  font-family: inherit;
+  font-weight: 400;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.modern-passphrase-input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.modern-passphrase-input::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+.button-group {
+  margin-bottom: 16px;
+}
+
+.modern-decrypt-button {
+  width: 100%;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+  background: #333;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  font-family: inherit;
+  letter-spacing: 0.2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.modern-decrypt-button:hover:not(:disabled) {
+  background: #444;
+}
+
+.modern-decrypt-button:active:not(:disabled) {
+  background: #222;
+}
+
+.modern-decrypt-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status-message {
+  min-height: 24px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin: 0;
+  text-align: center;
+}
+
+.status-message.status-loading {
+  color: #1e40af;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.status-message.status-success {
+  color: #065f46;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.status-message.status-error {
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.welcome-footer {
+  margin-top: 40px;
+  opacity: 0.8;
+  animation: footerFadeIn 1.5s ease 0.5s both;
+}
+
+.welcome-footer p {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes footerFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 0.8;
+    transform: translateY(0);
+  }
+}
+
+/* Enhanced loading spinner */
+.loading-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(30, 64, 175, 0.2);
+  border-radius: 50%;
+  border-top-color: #1e40af;
+  border-right-color: #1e40af;
+  animation: spinEnhanced 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spinEnhanced {
+  0% {
+    transform: rotate(0deg);
+    border-width: 2px;
+  }
+  50% {
+    transform: rotate(180deg);
+    border-width: 3px;
+  }
+  100% {
+    transform: rotate(360deg);
+    border-width: 2px;
+  }
+}
+
+/* Enhanced responsive design */
+@media (max-width: 480px) {
+  .welcome-card {
+    margin: 16px;
+    padding: 40px 28px;
+    max-width: none;
+    border-radius: 20px;
+  }
+
+  .welcome-title {
+    font-size: 20px !important;
+    letter-spacing: -0.6px;
+  }
+
+  .welcome-subtitle {
+    font-size: 16px;
+  }
+
+  .lock-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+  }
+
+  .modern-passphrase-input {
+    padding: 16px 20px;
+    font-size: 16px;
+  }
+
+  .modern-decrypt-button {
+    padding: 18px 28px;
+  }
+}
+
+@media (max-width: 320px) {
+  .welcome-card {
+    margin: 12px;
+    padding: 32px 20px;
+  }
+
+  .welcome-title {
+    font-size: 26px;
+  }
+
+  .lock-icon {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* Embedded login card (inside main-container) */
+.welcome-card-embedded {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(20px);
+  border-radius: 28px;
+  box-shadow:
+    0 32px 64px rgba(0, 0, 0, 0.08),
+    0 0 0 1px rgba(0, 0, 0, 0.04);
+  padding: 56px 48px;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  animation: welcomeSlideUp 1s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-card-embedded::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  animation: cardShimmer 3s ease-in-out infinite;
+}
+
+@media (max-width: 480px) {
+  .welcome-card-embedded {
+    margin: 16px;
+    padding: 40px 28px;
+    max-width: none;
+    border-radius: 20px;
+  }
+}
+
+/* ── Scenario annotation under the sankey (js/scenarioAnnotations.js) ──────────────
+   Folded, the panel always has the same height -- also when the selected scenario has
+   no text -- so the sections below it do not move when switching scenarios. */
+.scenario-annotations {
+  --scenario-annotations-lines: 5;
+  position: relative;
+  max-width: 110ch;
+  margin: 0 15px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #555;
+}
+
+.scenario-annotations-text {
+  height: calc(var(--scenario-annotations-lines) * 1.6em);
+  overflow: hidden;
+}
+
+.scenario-annotations-text > :first-child {
+  margin-top: 0;
+}
+
+.scenario-annotations-text p,
+.scenario-annotations-text ul,
+.scenario-annotations-text ol {
+  margin-bottom: 0.6em;
+}
+
+.scenario-annotations-text li {
+  margin-bottom: 0;
+}
+
+/* Unfolded: the full text, with room below it for the button */
+.scenario-annotations.is-expanded .scenario-annotations-text {
+  height: auto;
+  padding-bottom: 1.8em;
+}
+
+/* Fades out the last folded lines when the text does not fit */
+.scenario-annotations-fade {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.4em;
+  background: linear-gradient(to bottom, rgba(245, 243, 239, 0), #f5f3ef 75%);
+  pointer-events: none;
+}
+
+.scenario-annotations.is-overflowing .scenario-annotations-fade {
+  display: block;
+}
+
+/* Styled like the "Uitleg en bediening" toggles; overrides milligram's button styles */
+.scenario-annotations .scenario-annotations-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: auto;
+  margin: 0;
+  padding: 2px 0 2px 12px;
+  border: 0;
+  border-radius: 0;
+  background: #f5f3ef;
+  color: #777;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.6;
+  text-transform: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.scenario-annotations .scenario-annotations-toggle[hidden] {
+  display: none;
+}
+
+.scenario-annotations .scenario-annotations-toggle:hover,
+.scenario-annotations .scenario-annotations-toggle:focus {
+  background: #f5f3ef;
+  color: #2b2b2b;
+}
+
+.scenario-annotations .scenario-annotations-toggle:focus-visible {
+  outline: 2px solid #999;
+  outline-offset: 3px;
+}
+
+/* Chevron: points down when folded, up when unfolded */
+.scenario-annotations .scenario-annotations-toggle::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.scenario-annotations.is-expanded .scenario-annotations-toggle::after {
+  transform: translateY(1px) rotate(-135deg);
+}
